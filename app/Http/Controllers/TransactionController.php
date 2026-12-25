@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\TransactionRequest;
 use App\Models\Category;
 use App\Models\Transaction;
+use App\Services\BudgetMonitorService;
 use Illuminate\Contracts\Validation\Validator as ValidatorContract;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -72,9 +73,10 @@ class TransactionController extends Controller
         ])));
     }
 
-    public function store(TransactionRequest $request): RedirectResponse
+    public function store(TransactionRequest $request, BudgetMonitorService $monitor): RedirectResponse
     {
-        $request->user()->transactions()->create($request->validated());
+        $transaction = $request->user()->transactions()->create($request->validated());
+        $request->session()->flash('warning', $monitor->warningFor($transaction)); // R8
 
         if ($request->boolean('add_another')) {
             return redirect()->route('transactions.create', ['type' => $request->input('type')])->with('success', 'Saved. Add the next one.');
@@ -90,11 +92,12 @@ class TransactionController extends Controller
         return view('transactions.form', $this->formData($request, $transaction));
     }
 
-    public function update(TransactionRequest $request, Transaction $transaction): RedirectResponse
+    public function update(TransactionRequest $request, Transaction $transaction, BudgetMonitorService $monitor): RedirectResponse
     {
         $this->authorize('update', $transaction);
 
         $transaction->update($request->validated());
+        $request->session()->flash('warning', $monitor->warningFor($transaction)); // R8
 
         return redirect()->route('transactions.index', ['month' => $transaction->date->format('Y-m')])->with('success', 'Transaction updated.');
     }

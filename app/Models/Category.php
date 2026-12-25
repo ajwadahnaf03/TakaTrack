@@ -37,6 +37,21 @@ class Category extends Model
         return $this->hasMany(Transaction::class);
     }
 
+    public function recurringRules(): HasMany
+    {
+        return $this->hasMany(RecurringRule::class);
+    }
+
+    public function budgets(): HasMany
+    {
+        return $this->hasMany(Budget::class);
+    }
+
+    public function bills(): HasMany
+    {
+        return $this->hasMany(Bill::class);
+    }
+
     /** Default categories (user_id NULL) plus the given user's own categories. */
     public function scopeVisibleTo(Builder $query, User $user): Builder
     {

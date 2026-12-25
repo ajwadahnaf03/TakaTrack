@@ -23,6 +23,10 @@
             <div class="label">Transfers in and out</div>
             <div class="value">@include('partials.money', ['amount' => $account->transfersIn()->sum('amount') - $account->transfersOut()->sum('amount'), 'signed' => true])</div>
         </div>
+        <div class="card stat">
+            <div class="label">Put into savings goals</div>
+            <div class="value">@include('partials.money', ['amount' => $account->goalContributions()->sum('amount')])</div>
+        </div>
     </div>
 
     <div class="card">

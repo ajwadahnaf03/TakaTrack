@@ -20,6 +20,7 @@ class AccountController extends Controller
             ->withSum(['transactions as expense_sum' => fn ($q) => $q->where('type', 'expense')], 'amount')
             ->withSum('transfersIn as transfers_in_sum', 'amount')
             ->withSum('transfersOut as transfers_out_sum', 'amount')
+            ->withSum('goalContributions as goal_contributions_sum', 'amount')
             ->orderBy('name')
             ->get();
 
@@ -73,6 +74,10 @@ class AccountController extends Controller
 
         if ($account->transactions()->exists() || $account->transfersIn()->exists() || $account->transfersOut()->exists()) {
             return back()->withErrors(['account' => 'This account has transactions or transfers. Delete or move them first so your history stays correct.']);
+        }
+
+        if ($account->goalContributions()->exists() || $account->recurringRules()->exists()) {
+            return back()->withErrors(['account' => 'This account is used by a savings goal or a recurring entry. Remove those first.']);
         }
 
         $account->delete();

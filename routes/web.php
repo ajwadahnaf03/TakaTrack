@@ -2,8 +2,12 @@
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BillController;
+use App\Http\Controllers\BudgetController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\RecurringRuleController;
+use App\Http\Controllers\SavingsGoalController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\TransferController;
 use Illuminate\Support\Facades\Route;
@@ -33,4 +37,23 @@ Route::middleware(['auth', 'not.blocked'])->group(function () {
 
     // R4 Transfers between accounts
     Route::resource('transfers', TransferController::class)->only(['index', 'create', 'store', 'destroy']);
+
+    // R6 Recurring transactions
+    Route::post('recurring/generate', [RecurringRuleController::class, 'generate'])->name('recurring.generate');
+    Route::resource('recurring', RecurringRuleController::class)->except('show')->parameters(['recurring' => 'rule']);
+
+    // R7 Monthly budgets, R8 budget limit warnings (status)
+    Route::get('budgets/status', [BudgetController::class, 'status'])->name('budgets.status');
+    Route::post('budgets/copy', [BudgetController::class, 'copyLastMonth'])->name('budgets.copy');
+    Route::resource('budgets', BudgetController::class)->except('show');
+
+    // R9 Savings goals
+    Route::resource('goals', SavingsGoalController::class);
+    Route::post('goals/{goal}/contributions', [SavingsGoalController::class, 'storeContribution'])->name('goals.contributions.store');
+    Route::delete('goals/{goal}/contributions/{contribution}', [SavingsGoalController::class, 'destroyContribution'])
+        ->scopeBindings()->name('goals.contributions.destroy');
+
+    // R10 Bill reminders
+    Route::post('bills/{bill}/pay', [BillController::class, 'pay'])->name('bills.pay');
+    Route::resource('bills', BillController::class)->except('show');
 });

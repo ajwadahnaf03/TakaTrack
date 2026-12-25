@@ -26,6 +26,25 @@ Laravel (PHP), MySQL, Blade, Chart.js. MVC architecture.
 2. composer install
 3. Copy .env.example to .env and set your database details
 4. php artisan key:generate
-5. php artisan migrate
+5. php artisan migrate --seed
 6. php artisan serve
+7. Open a second terminal and run php artisan schedule:work (creates recurring entries and sends bill reminders every day)
+
+### After pulling Sprint 2
+Run `php artisan migrate` once. It adds one column to the recurring rules and bills tables and keeps all data.
+
+### Daily jobs
+| Command | What it does | Time |
+| --- | --- | --- |
+| `php artisan recurring:generate` | Creates the transactions of recurring rules that are due | 00:05 |
+| `php artisan bills:send-reminders` | Emails users about bills due within 3 days | 08:00 |
+
+With `MAIL_MAILER=log` the emails are written to `storage/logs/laravel.log`. Set the SMTP values in `.env` to send real ones.
+
+### Tests
+`php artisan test`
+
+## Progress
+- Sprint 1: login and roles, categories, accounts, income and expense tracking
+- Sprint 2: transfers, search and filter, recurring transactions, monthly budgets, budget warnings, savings goals, bill reminders
 

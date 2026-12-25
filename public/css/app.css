@@ -57,6 +57,7 @@ a:hover { text-decoration: underline; }
 .alert { padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; }
 .alert-success { background: #dcfce7; color: #14532d; }
 .alert-error { background: #fee2e2; color: #7f1d1d; }
+.alert-warning { background: var(--warn-bg); color: #78350f; }
 .alert ul { margin: 0; padding-left: 18px; }
 
 /* Buttons */
@@ -110,6 +111,20 @@ tr:last-child td { border-bottom: 0; }
 .tree .item { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .tree ul { list-style: none; margin: 6px 0 0 18px; padding: 0; }
 .tree ul li { padding: 4px 0; }
+
+/* Sprint 2: the menu has more links now, so they sit closer together */
+.topbar-inner { gap: 14px; }
+.nav a { padding: 6px 8px; font-size: .9rem; white-space: nowrap; }
+
+/* Sprint 2: progress bars (budgets, goals) and the bill counter in the menu */
+.progress { height: 10px; border-radius: 999px; background: var(--border); overflow: hidden; margin: 8px 0; }
+.progress > span { display: block; height: 100%; background: var(--income); }
+.progress.near > span { background: #d97706; }
+.progress.reached > span { background: var(--expense); }
+.badge.near { background: var(--warn-bg); color: #78350f; border-color: #fcd34d; }
+.badge.reached { background: #fee2e2; color: #7f1d1d; border-color: #fecaca; }
+.badge.ok { background: #dcfce7; color: #14532d; border-color: #bbf7d0; }
+.count { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 999px; background: var(--expense); color: #fff; font-size: .75rem; text-align: center; }
 
 /* Auth pages */
 .auth { max-width: 420px; margin: 60px auto; padding: 0 16px; }

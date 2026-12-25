@@ -60,8 +60,8 @@ class CategoryController extends Controller
 
         $data = $request->validated();
 
-        if ($data['type'] !== $category->type && ($category->transactions()->exists() || $category->children()->exists())) {
-            return back()->withInput()->withErrors(['type' => 'The type cannot change while the category has transactions or subcategories.']);
+        if ($data['type'] !== $category->type && $this->typeIsLocked($category)) {
+            return back()->withInput()->withErrors(['type' => 'The type cannot change while the category is used by transactions, subcategories, recurring entries, budgets or bills.']);
         }
 
         $category->update($data);
@@ -79,9 +79,22 @@ class CategoryController extends Controller
             return back()->withErrors(['category' => 'This category (or one of its subcategories) is used by transactions. Move or delete those transactions first.']);
         }
 
+        if (\App\Models\RecurringRule::whereIn('category_id', $ids)->exists()) {
+            return back()->withErrors(['category' => 'This category (or one of its subcategories) is used by a recurring entry. Change or delete that entry first.']);
+        }
+
         $category->delete(); // subcategories are removed by the foreign key cascade
 
         return redirect()->route('categories.index')->with('success', 'Category deleted.');
+    }
+
+    private function typeIsLocked(Category $category): bool
+    {
+        return $category->transactions()->exists()
+            || $category->children()->exists()
+            || $category->recurringRules()->exists()
+            || $category->budgets()->exists()
+            || $category->bills()->exists();
     }
 
     /** Top-level categories the user can pick as a parent. */

@@ -29,7 +29,31 @@
         </div>
     </div>
 
-    {{-- Budget warnings (R8) will appear here. --}}
+    {{-- Budget warnings (R8) --}}
+    @if ($budgetAlerts->isNotEmpty())
+        <div class="alert alert-warning" role="alert">
+            <strong>Budget warnings</strong>
+            <ul>
+                @foreach ($budgetAlerts as $message)
+                    <li>{{ $message }}</li>
+                @endforeach
+            </ul>
+            <a href="{{ route('budgets.status') }}">See budget progress →</a>
+        </div>
+    @endif
+
+    {{-- In-app bill reminders (R10) --}}
+    @if ($dueBills->isNotEmpty())
+        <div class="alert alert-warning" role="alert">
+            <strong>Bills to pay</strong>
+            <ul>
+                @foreach ($dueBills as $bill)
+                    <li>{{ $bill->title }}, ৳{{ number_format($bill->amount, 2) }}: {{ lcfirst($bill->dueLabel()) }}</li>
+                @endforeach
+            </ul>
+            <a href="{{ route('bills.index') }}">Go to bills →</a>
+        </div>
+    @endif
 
     <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));">
         <div class="card">

@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\BudgetMonitorService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
-/** Home page after login: this month's totals, account balances and recent entries. */
+/** Home page after login: this month's totals, warnings, account balances and recent entries. */
 class DashboardController extends Controller
 {
-    public function __invoke(Request $request): View
+    public function __invoke(Request $request, BudgetMonitorService $monitor): View
     {
         $user = $request->user();
         $month = now()->format('Y-m');
@@ -18,6 +19,7 @@ class DashboardController extends Controller
             ->withSum(['transactions as expense_sum' => fn ($q) => $q->where('type', 'expense')], 'amount')
             ->withSum('transfersIn as transfers_in_sum', 'amount')
             ->withSum('transfersOut as transfers_out_sum', 'amount')
+            ->withSum('goalContributions as goal_contributions_sum', 'amount')
             ->orderBy('name')
             ->get();
 
@@ -27,6 +29,8 @@ class DashboardController extends Controller
         return view('dashboard', [
             'accounts' => $accounts,
             'balance' => $accounts->sum(fn ($a) => $a->currentBalance()),
+            'budgetAlerts' => $monitor->alerts($user, $month)->map(fn ($item) => $monitor->message($item)),
+            'dueBills' => $user->bills()->needsReminder()->orderBy('due_date')->get(),
             'income' => $income,
             'expense' => $expense,
             'recent' => $user->transactions()->with(['account', 'category.parent'])->latest('date')->latest('id')->limit(8)->get(),
