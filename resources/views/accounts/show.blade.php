@@ -19,6 +19,10 @@
             <div class="label">Opening balance</div>
             <div class="value muted">@include('partials.money', ['amount' => $account->opening_balance])</div>
         </div>
+        <div class="card stat">
+            <div class="label">Transfers in and out</div>
+            <div class="value">@include('partials.money', ['amount' => $account->transfersIn()->sum('amount') - $account->transfersOut()->sum('amount'), 'signed' => true])</div>
+        </div>
     </div>
 
     <div class="card">

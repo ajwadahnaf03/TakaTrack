@@ -31,7 +31,7 @@
                     @endunless
                 </tr>
             @empty
-                <tr><td class="muted" colspan="6">No transactions yet.</td></tr>
+                <tr><td class="muted" colspan="6">{{ $emptyText ?? 'No transactions yet.' }}</td></tr>
             @endforelse
         </tbody>
     </table>

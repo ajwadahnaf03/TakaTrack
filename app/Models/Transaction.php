@@ -44,4 +44,28 @@ class Transaction extends Model
 
         return $query->whereYear('date', (int) $y)->whereMonth('date', (int) $m);
     }
+
+    /**
+     * R5 (F5): Transaction.search(filters) from the class diagram.
+     * Every filter is optional: from, to, type, account_id, category_id, min, max, q.
+     */
+    public function scopeSearch(Builder $query, array $filters): Builder
+    {
+        return $query
+            ->when($filters['from'] ?? null, fn ($q, $from) => $q->whereDate('date', '>=', $from))
+            ->when($filters['to'] ?? null, fn ($q, $to) => $q->whereDate('date', '<=', $to))
+            ->when($filters['type'] ?? null, fn ($q, $type) => $q->where('type', $type))
+            ->when($filters['account_id'] ?? null, fn ($q, $id) => $q->where('account_id', $id))
+            // Choosing "Food" also finds "Food › Snacks".
+            ->when($filters['category_id'] ?? null, fn ($q, $id) => $q->whereHas('category',
+                fn ($c) => $c->where('id', $id)->orWhere('parent_id', $id)))
+            ->when(isset($filters['min']), fn ($q) => $q->where('amount', '>=', $filters['min']))
+            ->when(isset($filters['max']), fn ($q) => $q->where('amount', '<=', $filters['max']))
+            // The keyword is looked up in the note and in the category name.
+            ->when($filters['q'] ?? null, function ($q, $keyword) {
+                $like = '%'.addcslashes($keyword, '%_\\').'%';
+                $q->where(fn ($w) => $w->where('note', 'like', $like)
+                    ->orWhereHas('category', fn ($c) => $c->where('name', 'like', $like)));
+            });
+    }
 }

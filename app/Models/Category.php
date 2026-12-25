@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
 
 class Category extends Model
 {
@@ -40,6 +41,21 @@ class Category extends Model
     public function scopeVisibleTo(Builder $query, User $user): Builder
     {
         return $query->where(fn ($q) => $q->whereNull('user_id')->orWhere('user_id', $user->id));
+    }
+
+    /**
+     * Top-level categories with their subcategories, grouped by type ("income" / "expense").
+     * Used to fill category dropdowns.
+     */
+    public static function treeFor(User $user, ?string $type = null): Collection
+    {
+        return static::visibleTo($user)
+            ->whereNull('parent_id')
+            ->when($type, fn ($q) => $q->where('type', $type))
+            ->with(['children' => fn ($q) => $q->visibleTo($user)->orderBy('name')])
+            ->orderBy('name')
+            ->get()
+            ->groupBy('type');
     }
 
     public function isDefault(): bool

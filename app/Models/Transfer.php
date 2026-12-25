@@ -6,7 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * Used by Account::currentBalance(). The transfer feature itself (R4) is built separately.
+ * R4 (F4): money moved between two accounts of the same user.
+ * It is not a Transaction, so it never counts as income or expense.
+ * Account::currentBalance() adds and subtracts it.
  */
 class Transfer extends Model
 {
@@ -18,6 +20,11 @@ class Transfer extends Model
             'amount' => 'decimal:2',
             'date' => 'date',
         ];
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
     }
 
     public function fromAccount(): BelongsTo

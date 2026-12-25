@@ -5,32 +5,63 @@ namespace App\Http\Controllers;
 use App\Http\Requests\TransactionRequest;
 use App\Models\Category;
 use App\Models\Transaction;
+use Illuminate\Contracts\Validation\Validator as ValidatorContract;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
  * R3 (F3): users add, view, edit and delete income and expense entries.
- * Full search and filtering (R5) extends index() later.
+ * R5 (F5): index() also searches, filters and sorts them.
  */
 class TransactionController extends Controller
 {
+    /** Sort choices of the filter form: value => [column, direction]. */
+    private const SORTS = [
+        'newest' => ['date', 'desc'],
+        'oldest' => ['date', 'asc'],
+        'highest' => ['amount', 'desc'],
+        'lowest' => ['amount', 'asc'],
+    ];
+
+    /**
+     * Without filters the page shows one month. As soon as a filter is used it searches
+     * every month, limited only by the dates the user picks.
+     */
     public function index(Request $request): View
     {
-        $month = $request->query('month', now()->format('Y-m'));
-        if (! preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $month)) {
+        $month = $request->query('month');
+        if (! is_string($month) || ! preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $month)) {
             $month = now()->format('Y-m');
         }
 
-        $base = $request->user()->transactions()->forMonth($month);
+        $validator = $this->filterValidator($request);
+        // Wrong filters are left out of the search and explained on the page.
+        $filters = array_filter($validator->valid(), fn ($value) => filled($value));
+
+        $sort = $filters['sort'] ?? 'newest';
+        unset($filters['sort']);
+        $searching = $filters !== [];
+
+        $base = $request->user()->transactions();
+        $searching ? $base->search($filters) : $base->forMonth($month);
+
+        [$column, $direction] = self::SORTS[$sort];
 
         return view('transactions.index', [
             'month' => $month,
+            'searching' => $searching,
+            'sort' => $sort,
+            'input' => $validator->getData(), // what the user typed, to refill the form
+            'accounts' => $request->user()->accounts()->orderBy('name')->get(),
+            'categories' => Category::treeFor($request->user()),
             'transactions' => (clone $base)->with(['account', 'category.parent'])
-                ->latest('date')->latest('id')->paginate(20)->withQueryString(),
+                ->orderBy($column, $direction)->orderBy('id', $direction)->paginate(20)->withQueryString(),
             'income' => (clone $base)->where('type', 'income')->sum('amount'),
             'expense' => (clone $base)->where('type', 'expense')->sum('amount'),
-        ]);
+        ])->withErrors($validator);
     }
 
     public function create(Request $request): View
@@ -77,19 +108,35 @@ class TransactionController extends Controller
         return back()->with('success', 'Transaction deleted.');
     }
 
+    private function filterValidator(Request $request): ValidatorContract
+    {
+        $input = array_filter(
+            $request->only(['from', 'to', 'type', 'account_id', 'category_id', 'min', 'max', 'q', 'sort']),
+            'is_string'
+        );
+
+        return Validator::make($input, [
+            'from' => ['nullable', 'date_format:Y-m-d'],
+            'to' => ['nullable', 'date_format:Y-m-d', ...(isset($input['from']) ? ['after_or_equal:from'] : [])],
+            'type' => ['nullable', Rule::in(Transaction::TYPES)],
+            'account_id' => ['nullable', 'integer'],
+            'category_id' => ['nullable', 'integer'],
+            'min' => ['nullable', 'numeric', 'min:0'],
+            'max' => ['nullable', 'numeric', 'min:0', ...(isset($input['min']) ? ['gte:min'] : [])],
+            'q' => ['nullable', 'string', 'max:100'],
+            'sort' => ['nullable', Rule::in(array_keys(self::SORTS))],
+        ], [
+            'to.after_or_equal' => 'The end date must be after the start date.',
+            'max.gte' => 'The highest amount must be more than the lowest.',
+        ]);
+    }
+
     private function formData(Request $request, Transaction $transaction): array
     {
-        $categories = Category::visibleTo($request->user())
-            ->whereNull('parent_id')
-            ->with(['children' => fn ($q) => $q->visibleTo($request->user())->orderBy('name')])
-            ->orderBy('name')
-            ->get()
-            ->groupBy('type');
-
         return [
             'transaction' => $transaction,
             'accounts' => $request->user()->accounts()->orderBy('name')->get(),
-            'categories' => $categories,
+            'categories' => Category::treeFor($request->user()),
         ];
     }
 }
