@@ -6,8 +6,13 @@ use App\Http\Controllers\BillController;
 use App\Http\Controllers\BudgetController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DebtLoanController;
+use App\Http\Controllers\ExpenseGroupController;
 use App\Http\Controllers\RecurringRuleController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SavingsGoalController;
+use App\Http\Controllers\SettlementController;
+use App\Http\Controllers\SharedExpenseController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\TransferController;
 use Illuminate\Support\Facades\Route;
@@ -56,4 +61,29 @@ Route::middleware(['auth', 'not.blocked'])->group(function () {
     // R10 Bill reminders
     Route::post('bills/{bill}/pay', [BillController::class, 'pay'])->name('bills.pay');
     Route::resource('bills', BillController::class)->except('show');
+
+    // R11 Loans and debts
+    Route::resource('loans', DebtLoanController::class);
+    Route::post('loans/{loan}/repayments', [DebtLoanController::class, 'storeRepayment'])->name('loans.repayments.store');
+    Route::delete('loans/{loan}/repayments/{repayment}', [DebtLoanController::class, 'destroyRepayment'])
+        ->scopeBindings()->name('loans.repayments.destroy');
+
+    // R12 Shared expense groups
+    Route::resource('groups', ExpenseGroupController::class);
+
+    // scopeBindings: the member, expense or payment must belong to the group in the address
+    Route::prefix('groups/{group}')->name('groups.')->scopeBindings()->group(function () {
+        Route::post('members', [ExpenseGroupController::class, 'addMember'])->middleware('throttle:20,1')->name('members.store');
+        Route::delete('members/{member}', [ExpenseGroupController::class, 'removeMember'])->name('members.destroy');
+
+        // R13 Expense splitting
+        Route::resource('expenses', SharedExpenseController::class)->except(['index', 'show']);
+
+        // R14 Settlements
+        Route::resource('settlements', SettlementController::class)->only(['index', 'store', 'destroy']);
+    });
+
+    // R15 Monthly report
+    Route::get('reports/monthly', [ReportController::class, 'monthly'])->name('reports.monthly');
+    Route::get('reports/monthly/pdf', [ReportController::class, 'monthlyPdf'])->name('reports.monthly.pdf');
 });

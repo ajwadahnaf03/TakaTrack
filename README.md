@@ -33,6 +33,10 @@ Laravel (PHP), MySQL, Blade, Chart.js. MVC architecture.
 ### After pulling Sprint 2
 Run `php artisan migrate` once. It adds one column to the recurring rules and bills tables and keeps all data.
 
+### After pulling Sprint 3
+1. Run `composer install`. Sprint 3 uses a new package (laravel-dompdf) to make the PDF report.
+2. Run `php artisan migrate`. It adds one column to the group members and expense splits tables and keeps all data.
+
 ### Daily jobs
 | Command | What it does | Time |
 | --- | --- | --- |
@@ -47,4 +51,5 @@ With `MAIL_MAILER=log` the emails are written to `storage/logs/laravel.log`. Set
 ## Progress
 - Sprint 1: login and roles, categories, accounts, income and expense tracking
 - Sprint 2: transfers, search and filter, recurring transactions, monthly budgets, budget warnings, savings goals, bill reminders
+- Sprint 3: loans and debts, shared expense groups, expense splitting, settlements, monthly report with PDF download
 

@@ -126,6 +126,13 @@ tr:last-child td { border-bottom: 0; }
 .badge.ok { background: #dcfce7; color: #14532d; border-color: #bbf7d0; }
 .count { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 999px; background: var(--expense); color: #fff; font-size: .75rem; text-align: center; }
 
+/* Sprint 3: member rows in the "split an expense" form */
+.split-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.split-row:last-of-type { border-bottom: 0; }
+.field .split-row label { margin: 0; font-weight: 400; }
+.field .split-row input[type="number"] { width: 130px; text-align: right; }
+.field .split-row input[type="checkbox"] { width: auto; }
+
 /* Auth pages */
 .auth { max-width: 420px; margin: 60px auto; padding: 0 16px; }
 .auth .brand { display: block; text-align: center; font-size: 1.8rem; margin-bottom: 8px; }

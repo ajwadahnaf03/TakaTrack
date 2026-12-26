@@ -22,7 +22,10 @@
             <a href="{{ route('goals.index') }}" class="{{ request()->routeIs('goals.*') ? 'active' : '' }}">Goals</a>
             <a href="{{ route('bills.index') }}" class="{{ request()->routeIs('bills.*') ? 'active' : '' }}">Bills @if ($dueBillCount > 0)<span class="count" title="Bills to pay soon">{{ $dueBillCount }}</span>@endif</a>
             <a href="{{ route('recurring.index') }}" class="{{ request()->routeIs('recurring.*') ? 'active' : '' }}">Recurring</a>
-            {{-- Later features (loans, groups, reports) add their links here. --}}
+            <a href="{{ route('loans.index') }}" class="{{ request()->routeIs('loans.*') ? 'active' : '' }}">Loans</a>
+            <a href="{{ route('groups.index') }}" class="{{ request()->routeIs('groups.*') ? 'active' : '' }}">Groups</a>
+            <a href="{{ route('reports.monthly') }}" class="{{ request()->routeIs('reports.*') ? 'active' : '' }}">Reports</a>
+            {{-- Later features (admin, backup, recommendations) add their links here. --}}
         </nav>
         <div class="user-menu">
             <span class="name">{{ auth()->user()->name }}</span>

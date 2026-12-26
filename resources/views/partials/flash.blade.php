@@ -7,7 +7,7 @@
 @endif
 
 {{-- Errors not tied to a form field (e.g. "cannot delete") --}}
-@foreach (['category', 'account', 'transaction', 'bill'] as $key)
+@foreach (['category', 'account', 'transaction', 'bill', 'group'] as $key)
     @error($key)
         <div class="alert alert-error" role="alert">{{ $message }}</div>
     @enderror
