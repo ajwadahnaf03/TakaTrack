@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\BudgetAdvisor;
 use App\Services\BudgetMonitorService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -9,10 +10,11 @@ use Illuminate\View\View;
 /** Home page after login: this month's totals, warnings, account balances and recent entries. */
 class DashboardController extends Controller
 {
-    public function __invoke(Request $request, BudgetMonitorService $monitor): View
+    public function __invoke(Request $request, BudgetMonitorService $monitor, BudgetAdvisor $advisor): View
     {
         $user = $request->user();
         $month = now()->format('Y-m');
+        $advisor->evaluate($user, $month); // R19: keeps the number next to "Tips" in the menu up to date
 
         $accounts = $user->accounts()
             ->withSum(['transactions as income_sum' => fn ($q) => $q->where('type', 'income')], 'amount')

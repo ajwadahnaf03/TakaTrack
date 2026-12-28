@@ -133,6 +133,19 @@ tr:last-child td { border-bottom: 0; }
 .field .split-row input[type="number"] { width: 130px; text-align: right; }
 .field .split-row input[type="checkbox"] { width: auto; }
 
+/* Sprint 4: report tabs, filter rows, charts, tips and the admin area */
+.tabs { display: flex; gap: 4px; margin-bottom: 20px; border-bottom: 1px solid var(--border); overflow-x: auto; }
+.tabs a { padding: 8px 12px; color: var(--muted); border-bottom: 2px solid transparent; white-space: nowrap; }
+.tabs a:hover { color: var(--text); text-decoration: none; }
+.tabs a.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 600; }
+.filters { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; border: 0; margin: 0; padding: 0; }
+.filters[hidden] { display: none; }
+.filters .field { margin: 0; min-width: 150px; }
+.chart { position: relative; }
+.tip { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-left: 4px solid var(--primary); }
+.tip.read { border-left-color: var(--border); }
+.tip p { margin: 6px 0 0; }
+
 /* Auth pages */
 .auth { max-width: 420px; margin: 60px auto; padding: 0 16px; }
 .auth .brand { display: block; text-align: center; font-size: 1.8rem; margin-bottom: 8px; }

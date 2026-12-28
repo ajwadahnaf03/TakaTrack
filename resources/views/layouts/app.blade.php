@@ -25,7 +25,11 @@
             <a href="{{ route('loans.index') }}" class="{{ request()->routeIs('loans.*') ? 'active' : '' }}">Loans</a>
             <a href="{{ route('groups.index') }}" class="{{ request()->routeIs('groups.*') ? 'active' : '' }}">Groups</a>
             <a href="{{ route('reports.monthly') }}" class="{{ request()->routeIs('reports.*') ? 'active' : '' }}">Reports</a>
-            {{-- Later features (admin, backup, recommendations) add their links here. --}}
+            <a href="{{ route('recommendations.index') }}" class="{{ request()->routeIs('recommendations.*') ? 'active' : '' }}">Tips @if ($unreadTipCount > 0)<span class="count" title="New recommendations">{{ $unreadTipCount }}</span>@endif</a>
+            <a href="{{ route('backup.index') }}" class="{{ request()->routeIs('backup.*') ? 'active' : '' }}">Backup</a>
+            @if (auth()->user()->isAdmin())
+                <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.*') ? 'active' : '' }}">Admin</a>
+            @endif
         </nav>
         <div class="user-menu">
             <span class="name">{{ auth()->user()->name }}</span>

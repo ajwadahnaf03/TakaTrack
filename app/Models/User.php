@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -33,6 +34,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_blocked' => 'boolean',
+            'deleted_at' => 'datetime',
         ];
     }
 
@@ -85,6 +87,42 @@ class User extends Authenticatable
     public function loans(): HasMany
     {
         return $this->hasMany(DebtLoan::class);
+    }
+
+    public function recommendations(): HasMany
+    {
+        return $this->hasMany(Recommendation::class);
+    }
+
+    /** This user's places in shared groups, also in groups they left. */
+    public function memberships(): HasMany
+    {
+        return $this->hasMany(GroupMember::class);
+    }
+
+    /** Leaves out people whose account was deleted (see UserRemovalService). */
+    public function scopeExisting(Builder $query): Builder
+    {
+        return $query->whereNull('deleted_at');
+    }
+
+    /**
+     * Deletes everything only this user can see. Shared groups stay.
+     * The order matters: a category cannot be deleted while a transaction still uses it.
+     */
+    public function deletePersonalData(): void
+    {
+        $this->recommendations()->delete();
+        $this->bills()->delete();
+        $this->transactions()->delete();
+        $this->recurringRules()->delete();
+        $this->transfers()->delete();
+        $this->budgets()->delete();
+        $this->savingsGoals()->delete(); // with their contributions
+        $this->loans()->delete();        // with their repayments
+        $this->accounts()->delete();
+        $this->categories()->whereNotNull('parent_id')->delete();
+        $this->categories()->delete();
     }
 
     /** Groups the user is in now (not the ones they left). */

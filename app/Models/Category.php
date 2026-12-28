@@ -73,6 +73,16 @@ class Category extends Model
             ->groupBy('type');
     }
 
+    /** True when anything still points to this category. Its type cannot change then. */
+    public function isInUse(): bool
+    {
+        return $this->transactions()->exists()
+            || $this->children()->exists()
+            || $this->recurringRules()->exists()
+            || $this->budgets()->exists()
+            || $this->bills()->exists();
+    }
+
     public function isDefault(): bool
     {
         return $this->user_id === null;

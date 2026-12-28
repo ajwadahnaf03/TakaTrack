@@ -47,6 +47,19 @@ class SavingsGoal extends Model
         return $this->remaining() <= 0;
     }
 
+    /** What should be saved by today when saving evenly from the first day to the target date (R19). */
+    public function expectedByNow(): float
+    {
+        $start = ($this->created_at ?? today())->copy()->startOfDay();
+        if ($this->target_date === null) {
+            return 0;
+        }
+        $days = $start->diffInDays($this->target_date);
+        $part = $days > 0 ? min(1, max(0, $start->diffInDays(today()) / $days)) : (float) $this->target_date->lte(today());
+
+        return round((float) $this->target_amount * $part, 2);
+    }
+
     /** How much to save each month to finish on time, or null when that cannot be said. */
     public function monthlyNeeded(): ?float
     {

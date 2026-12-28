@@ -6,6 +6,7 @@
         <h1>Monthly report</h1>
         <a href="{{ route('reports.monthly.pdf', ['month' => $month->format('Y-m')]) }}" class="btn">Download PDF</a>
     </div>
+    @include('reports.partials.tabs')
 
     <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
         <div class="actions">

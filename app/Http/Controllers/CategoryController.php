@@ -60,7 +60,7 @@ class CategoryController extends Controller
 
         $data = $request->validated();
 
-        if ($data['type'] !== $category->type && $this->typeIsLocked($category)) {
+        if ($data['type'] !== $category->type && $category->isInUse()) {
             return back()->withInput()->withErrors(['type' => 'The type cannot change while the category is used by transactions, subcategories, recurring entries, budgets or bills.']);
         }
 
@@ -86,15 +86,6 @@ class CategoryController extends Controller
         $category->delete(); // subcategories are removed by the foreign key cascade
 
         return redirect()->route('categories.index')->with('success', 'Category deleted.');
-    }
-
-    private function typeIsLocked(Category $category): bool
-    {
-        return $category->transactions()->exists()
-            || $category->children()->exists()
-            || $category->recurringRules()->exists()
-            || $category->budgets()->exists()
-            || $category->bills()->exists();
     }
 
     /** Top-level categories the user can pick as a parent. */

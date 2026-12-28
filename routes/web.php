@@ -1,13 +1,16 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BackupController;
 use App\Http\Controllers\BillController;
 use App\Http\Controllers\BudgetController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DebtLoanController;
 use App\Http\Controllers\ExpenseGroupController;
+use App\Http\Controllers\RecommendationController;
 use App\Http\Controllers\RecurringRuleController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SavingsGoalController;
@@ -86,4 +89,33 @@ Route::middleware(['auth', 'not.blocked'])->group(function () {
     // R15 Monthly report
     Route::get('reports/monthly', [ReportController::class, 'monthly'])->name('reports.monthly');
     Route::get('reports/monthly/pdf', [ReportController::class, 'monthlyPdf'])->name('reports.monthly.pdf');
+
+    // R16 Category analysis and trends, R17 period comparison
+    Route::get('reports/analysis', [ReportController::class, 'analysis'])->name('reports.analysis');
+    Route::get('reports/compare', [ReportController::class, 'compare'])->name('reports.compare');
+
+    // R18 CSV export and backup
+    Route::get('backup', [BackupController::class, 'index'])->name('backup.index');
+    Route::get('backup/csv', [BackupController::class, 'csv'])->name('backup.csv');
+    Route::get('backup/download', [BackupController::class, 'download'])->name('backup.download');
+    Route::post('backup/restore', [BackupController::class, 'restore'])->middleware('throttle:10,1')->name('backup.restore');
+
+    // R19 Rule-based recommendations
+    Route::get('recommendations', [RecommendationController::class, 'index'])->name('recommendations.index');
+    Route::put('recommendations/{recommendation}/read', [RecommendationController::class, 'markRead'])->name('recommendations.read');
+
+    // R20 Admin: users, default categories and system usage
+    Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
+        Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
+        Route::get('users', [AdminController::class, 'users'])->name('users.index');
+        Route::put('users/{user}/block', [AdminController::class, 'blockUser'])->name('users.block');
+        Route::put('users/{user}/unblock', [AdminController::class, 'unblockUser'])->name('users.unblock');
+        Route::delete('users/{user}', [AdminController::class, 'destroyUser'])->name('users.destroy');
+        Route::get('categories', [AdminController::class, 'categories'])->name('categories.index');
+        Route::get('categories/create', [AdminController::class, 'createCategory'])->name('categories.create');
+        Route::post('categories', [AdminController::class, 'storeCategory'])->name('categories.store');
+        Route::get('categories/{category}/edit', [AdminController::class, 'editCategory'])->name('categories.edit');
+        Route::put('categories/{category}', [AdminController::class, 'updateCategory'])->name('categories.update');
+        Route::delete('categories/{category}', [AdminController::class, 'destroyCategory'])->name('categories.destroy');
+    });
 });

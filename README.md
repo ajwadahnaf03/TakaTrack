@@ -37,6 +37,13 @@ Run `php artisan migrate` once. It adds one column to the recurring rules and bi
 1. Run `composer install`. Sprint 3 uses a new package (laravel-dompdf) to make the PDF report.
 2. Run `php artisan migrate`. It adds one column to the group members and expense splits tables and keeps all data.
 
+### After pulling Sprint 4
+Run `php artisan migrate`. It adds one column to the recommendations and users tables and keeps all data.
+The charts use Chart.js, which is already in `public/js`, so nothing has to be installed.
+
+### Admin area
+Log in as an admin and open "Admin" in the menu. The seeder creates admin@takatrack.test with the password `password`. Change it before any real use.
+
 ### Daily jobs
 | Command | What it does | Time |
 | --- | --- | --- |
@@ -52,4 +59,5 @@ With `MAIL_MAILER=log` the emails are written to `storage/logs/laravel.log`. Set
 - Sprint 1: login and roles, categories, accounts, income and expense tracking
 - Sprint 2: transfers, search and filter, recurring transactions, monthly budgets, budget warnings, savings goals, bill reminders
 - Sprint 3: loans and debts, shared expense groups, expense splitting, settlements, monthly report with PDF download
+- Sprint 4: category analysis with charts, period comparison, CSV export, backup and restore, rule-based recommendations, admin area
 
