@@ -19,9 +19,10 @@
                 <tbody>
                     @foreach ($members as $member)
                         <tr>
-                            <td>{{ $member->displayName() }}
-                                @if ($member->user_id === $group->created_by) <span class="badge">Creator</span> @endif
-                                <div class="muted">{{ $member->user->email }}</div></td>
+                            <td><span class="with-chip">@include('partials.avatar', ['name' => $member->user->name])
+                                <span>{{ $member->displayName() }}
+                                    @if ($member->user_id === $group->created_by) <span class="badge">Creator</span> @endif
+                                    <span class="muted sub">{{ $member->user->email }}</span></span></span></td>
                             <td class="num">@include('groups.partials.balance', ['amount' => $balances[$member->id], 'you' => $member->is($me)])</td>
                             <td>
                                 <div class="actions">

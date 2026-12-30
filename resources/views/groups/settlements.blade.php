@@ -14,7 +14,7 @@
                 <tbody>
                     @forelse ($payments as $payment)
                         <tr>
-                            <td>{{ $payment['from']->displayName() }} → {{ $payment['to']->displayName() }}</td>
+                            <td><span class="pay">@include('partials.avatar', ['name' => $payment['from']->user->name]) {{ $payment['from']->displayName() }} <span class="muted">pays</span> @include('partials.avatar', ['name' => $payment['to']->user->name]) {{ $payment['to']->displayName() }}</span></td>
                             <td class="num"><strong>@include('partials.money', ['amount' => $payment['amount']])</strong></td>
                             <td>
                                 <div class="actions">

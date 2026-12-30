@@ -7,8 +7,8 @@
         <tbody>
             @forelse ($loans as $loan)
                 <tr>
-                    <td><a href="{{ route('loans.show', $loan) }}">{{ $loan->person_name }}</a> @if ($loan->note) <div class="muted">{{ $loan->note }}</div> @endif</td>
-                    <td>{{ $loan->direction === 'lent' ? 'You lent' : 'You borrowed' }}</td>
+                    <td><span class="with-chip">@include('partials.avatar', ['name' => $loan->person_name])<span><a href="{{ route('loans.show', $loan) }}">{{ $loan->person_name }}</a> @if ($loan->note) <span class="muted sub">{{ $loan->note }}</span> @endif</span></span></td>
+                    <td><span class="badge {{ $loan->direction === 'lent' ? 'ok' : 'near' }}">{{ $loan->direction === 'lent' ? 'You lent' : 'You borrowed' }}</span></td>
                     <td style="white-space:nowrap">{{ $loan->due_date?->format('d M Y') ?? 'No date' }}
                         @if ($loan->isOverdue()) <span class="badge reached">Overdue</span> @endif</td>
                     <td class="num">@include('partials.money', ['amount' => $loan->principal])</td>

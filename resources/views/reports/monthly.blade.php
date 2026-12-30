@@ -18,18 +18,27 @@
     </div>
 
     <div class="grid">
-        <div class="card stat">
-            <div class="label">Income</div>
-            <div class="value income">@include('partials.money', ['amount' => $income])</div>
+        <div class="card stat with-icon">
+            <span class="chip teal">@include('partials.icon', ['name' => 'down'])</span>
+            <div>
+                <div class="label">Income</div>
+                <div class="value income">@include('partials.money', ['amount' => $income])</div>
+            </div>
         </div>
-        <div class="card stat">
-            <div class="label">Expenses</div>
-            <div class="value expense">@include('partials.money', ['amount' => $expense])</div>
+        <div class="card stat with-icon">
+            <span class="chip pink">@include('partials.icon', ['name' => 'up'])</span>
+            <div>
+                <div class="label">Expenses</div>
+                <div class="value expense">@include('partials.money', ['amount' => $expense])</div>
+            </div>
         </div>
-        <div class="card stat">
-            <div class="label">Net savings</div>
-            <div class="value">@include('partials.money', ['amount' => $net, 'signed' => true])</div>
-            @if ($savedPercent !== null && $net >= 0) <div class="muted">{{ $savedPercent }}% of your income</div> @endif
+        <div class="card stat with-icon">
+            <span class="chip orange">@include('partials.icon', ['name' => 'accounts'])</span>
+            <div>
+                <div class="label">Net savings</div>
+                <div class="value">@include('partials.money', ['amount' => $net, 'signed' => true])</div>
+                @if ($savedPercent !== null && $net >= 0) <div class="muted">{{ $savedPercent }}% of your income</div> @endif
+            </div>
         </div>
     </div>
 
