@@ -19,7 +19,7 @@
                 @forelse ($unpaid as $bill)
                     @php($soon = $bill->due_date->lte(today()->addDays(\App\Models\Bill::REMIND_DAYS)))
                     <tr>
-                        <td>{{ $bill->title }} <div class="muted">{{ $bill->category?->fullName() ?? 'No category' }}</div></td>
+                        <td><span class="with-chip">@include('partials.category-icon', ['category' => $bill->category])<span>{{ $bill->title }} <span class="muted sub">{{ $bill->category?->fullName() ?? 'No category' }}</span></span></span></td>
                         <td style="white-space:nowrap">{{ $bill->due_date->format('d M Y') }}
                             <div><span class="badge {{ $bill->isOverdue() ? 'reached' : ($soon ? 'near' : '') }}">{{ $bill->dueLabel() }}</span></div></td>
                         <td>{{ \App\Models\Bill::REPEATS[$bill->repeat] }}</td>
@@ -58,7 +58,7 @@
                 <tbody>
                     @foreach ($paid as $bill)
                         <tr>
-                            <td>{{ $bill->title }}</td>
+                            <td><span class="with-chip">@include('partials.category-icon', ['category' => $bill->category])<span>{{ $bill->title }}</span></span></td>
                             <td class="muted">due {{ $bill->due_date->format('d M Y') }}</td>
                             <td class="muted">{{ $bill->transaction ? 'Paid from '.$bill->transaction->account->name.' on '.$bill->transaction->date->format('d M Y') : 'Paid' }}</td>
                             <td class="num">@include('partials.money', ['amount' => $bill->amount])</td>

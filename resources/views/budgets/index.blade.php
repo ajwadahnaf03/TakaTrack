@@ -34,7 +34,7 @@
             <tbody>
                 @forelse ($budgets as $budget)
                     <tr>
-                        <td>{{ $budget->category->fullName() }}</td>
+                        <td><span class="with-chip">@include('partials.category-icon', ['category' => $budget->category])<span>{{ $budget->category->fullName() }}</span></span></td>
                         <td class="num">@include('partials.money', ['amount' => $budget->limit_amount])</td>
                         <td>
                             <div class="actions">

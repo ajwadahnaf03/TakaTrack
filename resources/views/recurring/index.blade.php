@@ -23,7 +23,7 @@
             <tbody>
                 @forelse ($rules as $rule)
                     <tr>
-                        <td>{{ $rule->category->fullName() }} @if ($rule->note) <div class="muted">{{ $rule->note }}</div> @endif</td>
+                        <td><span class="with-chip">@include('partials.category-icon', ['category' => $rule->category])<span>{{ $rule->category->fullName() }} @if ($rule->note) <span class="muted sub">{{ $rule->note }}</span> @endif</span></span></td>
                         <td>{{ $rule->account->name }}</td>
                         <td>{{ \App\Models\RecurringRule::FREQUENCIES[$rule->frequency] }}</td>
                         <td style="white-space:nowrap">

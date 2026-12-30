@@ -19,8 +19,8 @@
 
     @forelse ($items as $item)
         <div class="card">
-            <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
-                <strong>{{ $item['budget']->category->fullName() }}</strong>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+                <span class="with-chip">@include('partials.category-icon', ['category' => $item['budget']->category])<strong>{{ $item['budget']->category->fullName() }}</strong></span>
                 <span>
                     @include('partials.money', ['amount' => $item['spent']])
                     <span class="muted">of @include('partials.money', ['amount' => $item['budget']->limit_amount])</span>

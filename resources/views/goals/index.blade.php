@@ -7,9 +7,12 @@
         <a href="{{ route('goals.create') }}" class="btn">+ New goal</a>
     </div>
 
-    <div class="card stat">
-        <div class="label">Saved in all goals</div>
-        <div class="value">@include('partials.money', ['amount' => $totalSaved])</div>
+    <div class="card stat with-icon">
+        <span class="chip teal">@include('partials.icon', ['name' => 'goals'])</span>
+        <div>
+            <div class="label">Saved in all goals</div>
+            <div class="value">@include('partials.money', ['amount' => $totalSaved])</div>
+        </div>
     </div>
 
     <div class="grid" style="grid-template-columns: repeat(auto-fill, minmax(300px, 1fr))">
