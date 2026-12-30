@@ -1,7 +1,7 @@
 <div class="item">
-    <span>
-        {{ $category->name }}
-        @if ($category->isDefault()) <span class="badge">Default</span> @endif
+    <span class="with-chip">
+        @if ($category->parent_id === null) @include('partials.category-icon', ['category' => $category]) @endif
+        <span>{{ $category->name }} @if ($category->isDefault()) <span class="badge">Default</span> @endif</span>
     </span>
     <span class="actions">
         @if ($category->parent_id === null)

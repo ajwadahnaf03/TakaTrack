@@ -2,7 +2,7 @@
 @section('title', 'Log in')
 
 @section('content')
-    <h2>Log in</h2>
+    <h1>Log in</h1>
     <form method="POST" action="{{ route('login') }}">
         @csrf
         <div class="field">

@@ -14,7 +14,7 @@
             @forelse ($transactions as $t)
                 <tr>
                     <td class="muted" style="white-space:nowrap">{{ $t->date->format('d M Y') }}</td>
-                    <td>{{ $t->category->fullName() }} @if ($t->recurring_rule_id) <span class="badge" title="Created by a recurring rule">Auto</span> @endif</td>
+                    <td><span class="with-chip">@include('partials.category-icon', ['category' => $t->category])<span>{{ $t->category->fullName() }} @if ($t->recurring_rule_id) <span class="badge" title="Created by a recurring rule">Auto</span> @endif</span></span></td>
                     @unless (($hideAccount ?? false) || ($compact ?? false)) <td>{{ $t->account->name }}</td> @endunless
                     @unless ($compact ?? false) <td class="muted">{{ $t->note }}</td> @endunless
                     <td class="num {{ $t->type }}">{{ $t->type === 'expense' ? '−' : '+' }}৳{{ number_format($t->amount, 2) }}</td>

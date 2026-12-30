@@ -7,9 +7,12 @@
         <a href="{{ route('accounts.create') }}" class="btn">+ New account</a>
     </div>
 
-    <div class="card stat">
-        <div class="label">Total across all accounts</div>
-        <div class="value">@include('partials.money', ['amount' => $total])</div>
+    <div class="card stat with-icon">
+        <span class="chip teal">@include('partials.icon', ['name' => 'accounts'])</span>
+        <div>
+            <div class="label">Total across all accounts</div>
+            <div class="value">@include('partials.money', ['amount' => $total])</div>
+        </div>
     </div>
 
     <div class="card table-wrap">
@@ -20,7 +23,7 @@
             <tbody>
                 @forelse ($accounts as $account)
                     <tr>
-                        <td><a href="{{ route('accounts.show', $account) }}">{{ $account->name }}</a></td>
+                        <td><span class="with-chip"><span class="chip {{ ['cash' => 'orange', 'bank' => 'blue', 'wallet' => 'pink'][$account->type] ?? 'grey' }}">@include('partials.icon', ['name' => $account->type])</span><a href="{{ route('accounts.show', $account) }}">{{ $account->name }}</a></span></td>
                         <td><span class="badge">{{ $account->typeLabel() }}</span></td>
                         <td class="num muted">@include('partials.money', ['amount' => $account->opening_balance])</td>
                         <td class="num"><strong>@include('partials.money', ['amount' => $account->currentBalance()])</strong></td>

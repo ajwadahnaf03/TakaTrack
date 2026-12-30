@@ -2,7 +2,7 @@
 @section('title', 'Create account')
 
 @section('content')
-    <h2>Create your account</h2>
+    <h1>Create your account</h1>
     <form method="POST" action="{{ route('register') }}">
         @csrf
         <div class="field">

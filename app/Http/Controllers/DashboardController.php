@@ -2,15 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use App\Services\BudgetAdvisor;
 use App\Services\BudgetMonitorService;
+use App\Services\SpendingAnalysisService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /** Home page after login: this month's totals, warnings, account balances and recent entries. */
 class DashboardController extends Controller
 {
-    public function __invoke(Request $request, BudgetMonitorService $monitor, BudgetAdvisor $advisor): View
+    public function __invoke(Request $request, BudgetMonitorService $monitor, BudgetAdvisor $advisor, SpendingAnalysisService $analysis): View
     {
         $user = $request->user();
         $month = now()->format('Y-m');
@@ -35,7 +37,33 @@ class DashboardController extends Controller
             'dueBills' => $user->bills()->needsReminder()->orderBy('due_date')->get(),
             'income' => $income,
             'expense' => $expense,
+            'trendChart' => $this->trendChart($user),
+            'topCategories' => $analysis->topCategories($user, $month)->take(5),
             'recent' => $user->transactions()->with(['account', 'category.parent'])->latest('date')->latest('id')->limit(8)->get(),
         ]);
+    }
+
+    /** Income and spending of the last 6 months, for Chart.js. */
+    private function trendChart(User $user): array
+    {
+        $months = collect(range(5, 0))->map(fn (int $back) => now()->startOfMonth()->subMonths($back));
+
+        $perDay = $user->transactions()
+            ->whereDate('date', '>=', $months->first()->toDateString())
+            ->whereDate('date', '<=', now()->endOfMonth()->toDateString())
+            ->selectRaw('date, type, SUM(amount) as total')->groupBy('date', 'type')->toBase()->get();
+
+        $values = fn (string $type) => $months->map(fn ($month) => round($perDay
+            ->filter(fn ($row) => $row->type === $type && str_starts_with($row->date, $month->format('Y-m')))
+            ->sum('total'), 2));
+
+        return [
+            'labels' => $months->map(fn ($month) => $month->format('M')),
+            'series' => [
+                ['name' => 'Income', 'values' => $values('income'), 'color' => '#0f8a76'],
+                ['name' => 'Spending', 'values' => $values('expense'), 'color' => '#f47230'],
+            ],
+            'money' => true,
+        ];
     }
 }
