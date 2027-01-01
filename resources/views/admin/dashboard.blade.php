@@ -8,10 +8,22 @@
     @include('admin.tabs')
 
     <div class="grid">
-        <div class="card stat"><div class="label">Users</div><div class="value">{{ number_format($users) }}</div></div>
-        <div class="card stat"><div class="label">New this month</div><div class="value">{{ number_format($newUsers) }}</div></div>
-        <div class="card stat"><div class="label">Added a transaction in the last 30 days</div><div class="value">{{ number_format($activeUsers) }}</div></div>
-        <div class="card stat"><div class="label">Blocked</div><div class="value">{{ number_format($blocked) }}</div></div>
+        <div class="card stat with-icon">
+            <span class="chip blue">@include('partials.icon', ['name' => 'groups'])</span>
+            <div><div class="label">Users</div><div class="value">{{ number_format($users) }}</div></div>
+        </div>
+        <div class="card stat with-icon">
+            <span class="chip teal">@include('partials.icon', ['name' => 'user-new'])</span>
+            <div><div class="label">New this month</div><div class="value">{{ number_format($newUsers) }}</div></div>
+        </div>
+        <div class="card stat with-icon">
+            <span class="chip violet">@include('partials.icon', ['name' => 'active'])</span>
+            <div><div class="label">Added a transaction in the last 30 days</div><div class="value">{{ number_format($activeUsers) }}</div></div>
+        </div>
+        <div class="card stat with-icon">
+            <span class="chip pink">@include('partials.icon', ['name' => 'blocked'])</span>
+            <div><div class="label">Blocked</div><div class="value">{{ number_format($blocked) }}</div></div>
+        </div>
     </div>
 
     <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr))">

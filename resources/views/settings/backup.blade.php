@@ -7,7 +7,7 @@
     </div>
 
     <div class="card">
-        <h2>Export transactions (CSV)</h2>
+        <h2 class="with-chip"><span class="chip teal">@include('partials.icon', ['name' => 'file'])</span> Export transactions (CSV)</h2>
         <p class="muted">Opens in Excel or Google Sheets. You have {{ number_format($count) }} {{ str('transaction')->plural($count) }}. Leave the dates empty to export all of them.</p>
         <form method="GET" action="{{ route('backup.csv') }}" class="filters">
             <div class="field">
@@ -25,14 +25,14 @@
     </div>
 
     <div class="card">
-        <h2>Create a backup</h2>
+        <h2 class="with-chip"><span class="chip blue">@include('partials.icon', ['name' => 'download'])</span> Create a backup</h2>
         <p class="muted">One file with your accounts, categories, transactions, transfers, recurring entries, budgets, goals, bills and loans. Shared groups are not included, because they belong to all members. The file is not locked with a password, so keep it in a safe place.</p>
         <a href="{{ route('backup.download') }}" class="btn">Download backup</a>
     </div>
 
     <div class="card">
-        <h2>Restore a backup</h2>
-        <div class="alert alert-warning">Restoring <strong>replaces everything</strong> listed above with the data in the file. Download a backup of your current data first. Shared groups stay as they are.</div>
+        <h2 class="with-chip"><span class="chip orange">@include('partials.icon', ['name' => 'restore'])</span> Restore a backup</h2>
+        <div class="alert alert-warning">@include('partials.icon', ['name' => 'warning'])<div>Restoring <strong>replaces everything</strong> listed above with the data in the file. Download a backup of your current data first. Shared groups stay as they are.</div></div>
         <form method="POST" action="{{ route('backup.restore') }}" enctype="multipart/form-data" class="form">
             @csrf
             <div class="field">

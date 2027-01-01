@@ -32,7 +32,7 @@
                 <tbody>
                     @forelse ($users as $user)
                         <tr>
-                            <td>{{ $user->name }} @if ($user->isAdmin()) <span class="badge">Admin</span> @endif</td>
+                            <td><span class="with-chip">@include('partials.avatar', ['name' => $user->name])<span>{{ $user->name }} @if ($user->isAdmin()) <span class="badge">Admin</span> @endif</span></span></td>
                             <td>{{ $user->email }}</td>
                             <td style="white-space:nowrap">{{ $user->created_at?->format('j M Y') }}</td>
                             <td class="num">{{ number_format($user->transactions_count) }}</td>

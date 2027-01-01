@@ -19,7 +19,9 @@
 
     @forelse ($recommendations as $tip)
         <div class="card tip {{ $tip->is_read ? 'read' : '' }}">
-            <div>
+            @php([$icon, $tone] = ['overspent_category' => ['warning', 'pink'], 'goal_behind' => ['goals', 'orange'], 'high_share' => ['budgets', 'blue']][$tip->type] ?? ['tips', 'grey'])
+            <span class="chip {{ $tone }}">@include('partials.icon', ['name' => $icon])</span>
+            <div class="tip-text">
                 <span class="badge">{{ $tip->typeLabel() }}</span>
                 <p>{{ $tip->message }}</p>
             </div>

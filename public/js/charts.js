@@ -2,6 +2,9 @@
  * Draws every <canvas data-chart="..."> with Chart.js (R16, R17, R20).
  * The page passes the numbers as JSON: { labels, series: [{ name, values, color }], horizontal, stacked, money }
  */
+Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+Chart.defaults.font.size = 13;
+
 document.querySelectorAll('canvas[data-chart]').forEach(function (canvas) {
     const data = JSON.parse(canvas.dataset.chart);
     const styles = getComputedStyle(document.documentElement);

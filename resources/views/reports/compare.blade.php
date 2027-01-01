@@ -52,7 +52,7 @@
                     <tbody>
                         @foreach ([['Income', $result['income'], 'up'], ['Expenses', $result['expense'], 'down'], ['Net savings', $result['net'], 'up'], ['Spent per day', $result['perDay'], 'down']] as [$name, $row, $goodWhen])
                             <tr>
-                                <td><strong>{{ $name }}</strong></td>
+                                <td><span class="with-chip"><span class="chip {{ ['Income' => 'teal', 'Expenses' => 'pink', 'Net savings' => 'orange'][$name] ?? 'blue' }}">@include('partials.icon', ['name' => ['Income' => 'down', 'Expenses' => 'up', 'Net savings' => 'accounts'][$name] ?? 'calendar'])</span><strong>{{ $name }}</strong></span></td>
                                 <td class="num">@include('partials.money', ['amount' => $row['a']])</td>
                                 <td class="num">@include('partials.money', ['amount' => $row['b']])</td>
                                 <td class="num">@include('reports.partials.difference')</td>
